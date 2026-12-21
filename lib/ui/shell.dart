@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/tokens.dart';
+import 'banner_slot.dart';
 import 'home_page.dart';
 import 'line_break.dart';
 import '../data/store.dart';
@@ -64,14 +65,21 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         ],
       ),
       body: SafeArea(top: false, child: pages[_index]),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), label: '홈'),
-          NavigationDestination(icon: Icon(Icons.group_outlined), label: '그룹'),
-          NavigationDestination(icon: Icon(Icons.notifications_none), label: '알림'),
-          NavigationDestination(icon: Icon(Icons.settings_outlined), label: '설정'),
+      // 하단 탭바 바로 위에 배너(광고가 없으면 자리도 없다).
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const BannerSlot(),
+          NavigationBar(
+            selectedIndex: _index,
+            onDestinationSelected: (i) => setState(() => _index = i),
+            destinations: const [
+              NavigationDestination(icon: Icon(Icons.home_outlined), label: '홈'),
+              NavigationDestination(icon: Icon(Icons.group_outlined), label: '그룹'),
+              NavigationDestination(icon: Icon(Icons.notifications_none), label: '알림'),
+              NavigationDestination(icon: Icon(Icons.settings_outlined), label: '설정'),
+            ],
+          ),
         ],
       ),
     );

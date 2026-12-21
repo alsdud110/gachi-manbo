@@ -9,6 +9,10 @@
         android:label="같이만보"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <!-- AdMob 앱 ID (가운데가 ~). 이 값이 없으면 앱이 켜지자마자 꺼진다. -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-7446781962805745~1853024058"/>
         <!-- 이 휴대폰 안에서 예약하는 하루 알림 4개(flutter_local_notifications). 재부팅해도 다시 예약된다. -->
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">

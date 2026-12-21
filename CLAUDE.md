@@ -20,6 +20,7 @@
 | 백엔드 | **Supabase** (Postgres + RLS + Edge Functions). 하루살이(`D:\20210701\vscode\basic\haru_sari`) 구조를 따른다 |
 | 로그인 | **카카오 · 구글 · 애플**. Supabase 웹 로그인 + 애플은 ID 토큰. 하루살이 `lib/data/supabase_auth.dart` 가 참고 코드 |
 | 걸음 연동 | `health` 패키지. 안드로이드 Health Connect, iOS HealthKit. 읽기 전용, 직접 입력한 걸음은 제외 |
+| 광고 | AdMob **표준 배너(320×50) 1개**, 하단 탭바 바로 위(홈·그룹·알림·설정). 디버그는 늘 Google 테스트 광고. 실제 ID: `lib/config.dart` `AdConfig`(배너 단위 Android /8987765273 · iOS /3471714716) + AndroidManifest·Info.plist(앱 ID Android ~1853024058 · iOS ~1322541017). AdMob 앱은 스토어 연결 전이라 '검토 필요' — 출시 후 AdMob 에서 스토어를 연결해야 광고 제한이 풀린다. 하루살이와 같은 구성(2026-12-22) |
 | 알림 | **서버 푸시 없음.** `flutter_local_notifications` 로 이 휴대폰이 매일 08:00·18:00·22:00·00:00 에 직접 띄운다(문구는 내 목표·그룹 수로 만들고, 앱을 열 때마다 다시 예약). 알림 탭에서 켜고 끈다(2026-12-21 대표 결정) |
 | 벌금 | **없음.** 그룹은 이름·목표 걸음만. 자정에 달성/미달만 기록(`settlements.met`) |
 
@@ -62,6 +63,7 @@ lib/
     notifications_page.dart  알림 켜기·끄기 + 4개 문구 미리보기
     onboarding.dart       온보딩 3장
     coach_guide.dart      처음 홈에서 실제 버튼을 하나씩 짚어주는 사용법 안내(기기마다 한 번, prefs `guide_seen`)
+    banner_slot.dart      하단 AdMob 표준 배너 320×50(광고 단위 없거나 못 불러오면 자리 없음)
     common.dart           버튼·가는 선·진행선
     motion.dart           스낵바·토스트·팝업·시트·로딩
     text_anim.dart        텍스트 애니메이션 10종
