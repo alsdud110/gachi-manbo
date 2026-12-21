@@ -79,5 +79,16 @@
 			</array>
 		</dict>
 	</array>
+	<!-- AdMob 앱 ID (가운데가 ~). -->
+	<key>GADApplicationIdentifier</key>
+	<string>ca-app-pub-7446781962805745~1322541017</string>
+	<!-- 광고 성과를 Google 에 알리는 데 쓰는 식별자 (Google 광고 네트워크) -->
+	<key>SKAdNetworkItems</key>
+	<array>
+		<dict>
+			<key>SKAdNetworkIdentifier</key>
+			<string>cstr6suwn9.skadnetwork</string>
+		</dict>
+	</array>
 </dict>
 </plist>
