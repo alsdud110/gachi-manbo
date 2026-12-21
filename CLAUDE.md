@@ -6,6 +6,13 @@
 - 앱 표시 이름: 같이만보
 - 플랫폼: Android, iOS (웹은 화면 확인용으로만 빌드)
 
+## 저장소
+
+- GitHub: https://github.com/alsdud110/gachi-manbo (private), 브랜치 `main`, 원격 `origin`.
+- 이 폴더는 **독립 git 저장소**다. 상위 폴더(`D:\20210701\vscode`)에도 다른 프로젝트가 든 별도 저장소가 있으니, 반드시 이 폴더 안에서 git 명령을 실행한다.
+- 커밋 작성자 이메일은 이 저장소에만 `alsdud110@naver.com` 으로 설정돼 있다(전역은 회사 메일이라 쓰지 않는다).
+- **`git commit`/`git push` 는 Claude 가 실행할 수 없다.** 사용자가 직접 한다. 필요하면 실행할 명령을 알려 주기만 한다. 웹 업로드 등 다른 방법으로 우회하지 않는다.
+
 ## 확정한 결정
 
 | 항목 | 결정 |
@@ -18,13 +25,11 @@
 
 ## 아직 정하지 않은 것
 
-- **Supabase 호스팅 위치.** 무료 플랜 활성 프로젝트 2개 한도(`haru_sari`, `nagado`)에 걸려 새 프로젝트를 못 만들었다. 후보:
-  1. 하루살이 프로젝트에 `gachi` 스키마로 추가 (계정 테이블 `auth.users` 는 공유됨, 앱별 `gachi.profiles` + RLS 로 분리)
-  2. `nagado` 정리 후 새 프로젝트 `gachi-manbo` (서울 ap-northeast-2)
-  3. 로컬 Supabase(Docker)로 먼저 개발하고 출시 직전에 호스팅 프로젝트에 올리기
-  - 운영 중인 하루살이 DB 는 **사용자가 확답하기 전에 건드리지 않는다.**
+- **Supabase 호스팅(운영) 위치.** 무료 플랜 활성 프로젝트 2개 한도에 걸려 새 프로젝트를 못 만들었다. 기존 두 프로젝트(`haru_sari`, `nagado`)는 **둘 다 출시된 앱이므로 절대 건드리지 않는다**(삭제·일시정지·스키마 추가 모두 금지). 출시용 위치는 나중에 정한다. 후보: Pro 업그레이드(사용자가 결제) 후 새 프로젝트 `gachi-manbo`(서울 ap-northeast-2).
+- **개발은 로컬 Supabase(Docker)로 한다.** `supabase/migrations` 에 SQL 을 쌓고, 출시 직전에 호스팅 프로젝트에 올린다.
 - 카카오 개발자 앱 등록(앱 키·패키지명·키 해시), 애플 개발자 설정(Sign in with Apple), 구글 SHA-1 등록.
-- Firebase 프로젝트 `gachi-manbo` 는 이미 만들어 둠 (Firestore 서울, 구글·애플 로그인 켜짐). Supabase 로 가면 Firestore·Auth 는 쓰지 않는다. FCM 용도로 남기거나 지운다.
+- Firebase 프로젝트 `gachi-manbo` 는 이미 만들어 둠 (Spark 요금제, Firestore 서울 asia-northeast3 프로덕션 모드, 구글·애플 로그인 켜짐, 익명 로그인은 켜지 않음). Supabase 로 가면 Firestore·Auth 는 쓰지 않는다. FCM 용도로 남기거나 지운다(Firestore 위치는 바꿀 수 없다).
+- 하루살이(`haru_sari`)는 카카오·구글을 앱에 SDK 없이 Supabase 웹 로그인으로, 애플은 ID 토큰으로 처리한다. 이 구조를 따른다. 단 하루살이의 `lib/config.dart` 같은 키 파일은 복사하지 않는다.
 
 ## 폴더 구조
 
