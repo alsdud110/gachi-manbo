@@ -1,5 +1,4 @@
-# Launch Screen Assets
+# 실행 화면 그림
 
-You can customize the launch screen with your own desired assets by replacing the image files in this directory.
-
-You can also do it by opening your Flutter project's Xcode project with `open ios/Runner.xcworkspace`, selecting `Runner/Assets.xcassets` in the Project Navigator and dropping in the desired images.
+투명한 1px 그림(일부러 비워 둠). iOS 시스템 실행 화면은 storyboard 의 먹색(#0F1210)만 보여 주고,
+두 발자국은 앱이 켜진 뒤 Flutter 가 한 발씩 쿵쿵 그린다(lib/ui/splash.dart). 여기에 발자국을 넣으면 정지 화면과 움직이는 화면이 겹쳐 두 번 보인다.

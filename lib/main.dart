@@ -10,6 +10,7 @@ import 'theme/tokens.dart';
 import 'ui/login_page.dart';
 import 'ui/onboarding.dart';
 import 'ui/shell.dart';
+import 'ui/splash.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -33,7 +34,8 @@ class GachiManboApp extends StatelessWidget {
           title: '같이만보',
           debugShowCheckedModeBanner: false,
           theme: buildTheme(),
-          home: const _Gate(),
+          // 켜질 때 두 발이 쿵·쿵 디딘 뒤 앱으로 넘어간다(시스템 실행 화면은 먹색만).
+          home: const FootstepSplash(child: _Gate()),
         ),
       ),
     );
