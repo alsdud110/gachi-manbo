@@ -7,6 +7,7 @@ import 'package:gachi_manbo/data/reminders.dart';
 import 'package:gachi_manbo/data/steps_service.dart';
 import 'package:gachi_manbo/data/store.dart';
 import 'package:gachi_manbo/main.dart';
+import 'package:gachi_manbo/ui/splash.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class FakeSteps implements StepsService {
@@ -169,6 +170,13 @@ Finder _shown(String text) => find.byWidgetPredicate((w) {
       final t = w is RichText ? w.text.toPlainText() : null; // Text 도 안에서 RichText 를 그리므로 RichText 만 본다
       return t != null && t.replaceAll('\u2060', '') == text;
     });
+
+/// 켜질 때 발자국 스플래시(1.4초)를 넘기고 앱 화면이 자리 잡을 때까지 진행한다.
+Future<void> _boot(WidgetTester tester) async {
+  await tester.pump(const Duration(milliseconds: 1500));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 500));
+}
 
 void main() {
   test('가족 방 집계: 달성 3명, 아직 2명', () {
@@ -345,7 +353,7 @@ void main() {
 
   testWidgets('온보딩을 끝낸 사용자는 홈이 바로 보인다', (tester) async {
     await tester.pumpWidget(GachiManboApp(store: await _store(), auth: FakeAuth()));
-    await tester.pump(const Duration(seconds: 2));
+    await _boot(tester);
     expect(find.text('같이만보'), findsWidgets);
     expect(find.text('우리 가족 만보방'), findsOneWidget);
     expect(find.text('걸음 연동'), findsOneWidget);
@@ -354,7 +362,7 @@ void main() {
   testWidgets('처음 홈에 오면 버튼을 하나씩 짚어주고, 다시는 안 나온다', (tester) async {
     final store = await _store(guideSeen: false, repo: FakeRepo());
     await tester.pumpWidget(GachiManboApp(store: store, auth: FakeAuth()));
-    await tester.pump(const Duration(seconds: 2));
+    await _boot(tester);
     await tester.pump(const Duration(milliseconds: 300)); // 안내 창이 뜨는 프레임
     expect(_shown('먼저 하루 목표를 정해요'), findsOneWidget);
     await tester.tap(find.text('다음'));
@@ -372,7 +380,7 @@ void main() {
   testWidgets('안내는 건너뛸 수 있다', (tester) async {
     final store = await _store(guideSeen: false, repo: FakeRepo());
     await tester.pumpWidget(GachiManboApp(store: store, auth: FakeAuth()));
-    await tester.pump(const Duration(seconds: 2));
+    await _boot(tester);
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.text('건너뛰기'));
     await tester.pumpAndSettle();
@@ -382,7 +390,7 @@ void main() {
 
   testWidgets('목표를 안 정했으면 10,000보를 멋대로 보여주지 않는다', (tester) async {
     await tester.pumpWidget(GachiManboApp(store: await _store(repo: FakeRepo(null, null)), auth: FakeAuth()));
-    await tester.pump(const Duration(seconds: 2));
+    await _boot(tester);
     expect(find.textContaining('10,000'), findsNothing);
     expect(find.textContaining('8,240'), findsNothing); // 연동 전 지어낸 걸음 없음
     expect(_shown('걸음 연동 전이에요. 연동하면 오늘 내 걸음이 보여요.'), findsOneWidget);
@@ -399,7 +407,7 @@ void main() {
   testWidgets('알림 탭에서 켜고 끈다', (tester) async {
     final r = FakeReminders();
     await tester.pumpWidget(GachiManboApp(store: await _store(reminders: r), auth: FakeAuth()));
-    await tester.pump(const Duration(seconds: 2));
+    await _boot(tester);
     await tester.tap(find.text('알림').last);
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('알림 꺼짐'), findsOneWidget);
@@ -412,7 +420,7 @@ void main() {
 
   testWidgets('목표 없이 그룹 만들기를 누르면 목표부터 정하라고 막는다', (tester) async {
     await tester.pumpWidget(GachiManboApp(store: await _store(repo: FakeRepo(null, null)), auth: FakeAuth()));
-    await tester.pump(const Duration(seconds: 2));
+    await _boot(tester);
     await tester.tap(find.text('+ 만들기'));
     await tester.pumpAndSettle();
     expect(_shown('목표를 정해야 그룹을 만들거나 들어갈 수 있어요.'), findsOneWidget);
@@ -425,7 +433,7 @@ void main() {
   testWidgets('그룹 화면을 아래로 당기면 친구 걸음을 새로 받는다', (tester) async {
     final repo = FakeRepo([_family]);
     await tester.pumpWidget(GachiManboApp(store: await _store(repo: repo), auth: FakeAuth()));
-    await tester.pump(const Duration(seconds: 2));
+    await _boot(tester);
     await tester.tap(find.text('우리 가족 만보방'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('할머니'), 200);
@@ -449,9 +457,20 @@ void main() {
     expect(find.text('5,300'), findsNothing);
   });
 
+  testWidgets('켜질 때 발자국 스플래시가 1.4초 뒤 사라지고, 그 뒤에 앱 화면이 시작된다', (tester) async {
+    await tester.pumpWidget(GachiManboApp(store: await _store(onboarded: false), auth: FakeAuth(signedIn: false)));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.byKey(FootstepSplash.layerKey), findsOneWidget);
+    expect(find.text('건너뛰기'), findsNothing); // 스플래시 뒤에서 온보딩이 먼저 돌지 않는다
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    expect(find.byKey(FootstepSplash.layerKey), findsNothing);
+    expect(find.text('건너뛰기'), findsOneWidget);
+  });
+
   testWidgets('그룹이 없으면 만들기·코드 안내가 보인다', (tester) async {
     await tester.pumpWidget(GachiManboApp(store: await _store(repo: FakeRepo()), auth: FakeAuth()));
-    await tester.pump(const Duration(seconds: 2));
+    await _boot(tester);
     expect(
       find.byWidgetPredicate((w) => w is Text && (w.data ?? '').replaceAll('\u2060', '').contains('아직 그룹이 없어요')),
       findsOneWidget,
@@ -461,7 +480,7 @@ void main() {
 
   testWidgets('그룹 화면에 초대 코드가 보인다', (tester) async {
     await tester.pumpWidget(GachiManboApp(store: await _store(), auth: FakeAuth()));
-    await tester.pump(const Duration(seconds: 2));
+    await _boot(tester);
     await tester.tap(find.text('우리 가족 만보방'));
     await tester.pumpAndSettle();
     expect(find.text('K7MP2QXA'), findsOneWidget);
@@ -480,7 +499,7 @@ void main() {
 
   testWidgets('처음 켜면 온보딩이 먼저 나온다', (tester) async {
     await tester.pumpWidget(GachiManboApp(store: await _store(onboarded: false), auth: FakeAuth(signedIn: false)));
-    await tester.pump(const Duration(seconds: 1));
+    await _boot(tester);
     expect(find.text('건너뛰기'), findsOneWidget);
     await tester.tap(find.text('건너뛰기'));
     await tester.pump(const Duration(seconds: 2));
@@ -493,7 +512,7 @@ void main() {
   testWidgets('로그인에 실패하면 화면에 남고 안내가 뜬다', (tester) async {
     final auth = FakeAuth(signedIn: false)..nextError = '로그인에 실패했어요. 잠시 뒤 다시 시도해 주세요';
     await tester.pumpWidget(GachiManboApp(store: await _store(), auth: auth));
-    await tester.pump(const Duration(seconds: 1));
+    await _boot(tester);
     await tester.tap(find.text('Google로 시작하기'));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('로그인에 실패했어요. 잠시 뒤 다시 시도해 주세요'), findsOneWidget);
@@ -503,7 +522,7 @@ void main() {
 
   testWidgets('설정에서 로그아웃하면 로그인 화면으로 돌아간다', (tester) async {
     await tester.pumpWidget(GachiManboApp(store: await _store(), auth: FakeAuth()));
-    await tester.pump(const Duration(seconds: 2));
+    await _boot(tester);
     await tester.tap(find.text('설정'));
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('민영'), findsOneWidget);

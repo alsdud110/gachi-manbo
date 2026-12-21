@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 적응형 아이콘 바탕(앱 바탕 먹색 AppColors.paper) -->
+    <color name="ic_launcher_background">#0F1210</color>
+    <!-- 스플래시·첫 창 바탕(앱 바탕 먹색). 흰 화면이 번쩍이지 않게 한다. -->
+    <color name="splash_background">#0F1210</color>
+</resources>

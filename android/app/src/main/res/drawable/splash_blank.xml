@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 안드로이드 12+ 시스템 실행 화면 아이콘 자리를 비운다. 발자국은 앱이 켜진 뒤 Flutter 가 쿵쿵 그린다(lib/ui/splash.dart). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@android:color/transparent"/>
+</shape>
