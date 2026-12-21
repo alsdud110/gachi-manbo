@@ -2,10 +2,23 @@
     <!-- 걸음 수 읽기 전용. 쓰기·백그라운드 권한은 요청하지 않는다. -->
     <uses-permission android:name="android.permission.health.READ_STEPS"/>
 
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <application
         android:label="같이만보"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <!-- 이 휴대폰 안에서 예약하는 하루 알림 4개(flutter_local_notifications). 재부팅해도 다시 예약된다. -->
+        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
+        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
+            </intent-filter>
+        </receiver>
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -30,6 +43,13 @@
             <!-- Health Connect 권한 화면에서 개인정보 안내를 보여줄 때 앱으로 돌아오는 길. -->
             <intent-filter>
                 <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
+            </intent-filter>
+            <!-- 소셜 로그인 후 돌아오는 주소: com.gachimanbo.app://login-callback -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="com.gachimanbo.app" android:host="login-callback"/>
             </intent-filter>
         </activity>
         <activity-alias

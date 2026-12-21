@@ -5,7 +5,7 @@ import 'home_page.dart';
 import 'line_break.dart';
 import '../data/store.dart';
 import 'notifications_page.dart';
-import 'settlement_page.dart';
+import 'settings_page.dart';
 
 class Shell extends StatefulWidget {
   const Shell({super.key});
@@ -21,9 +21,12 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    // 첫 프레임 뒤에 걸음 상태를 확인한다(권한 창은 띄우지 않는다).
+    // 로그인 직후: 이전 계정의 그룹을 지우고, 걸음 확인(권한 창은 띄우지 않는다) → 걸음 올리기 → 그룹 받기.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) StoreScope.of(context).refreshSteps();
+      if (!mounted) return;
+      StoreScope.of(context)
+        ..clearGroups()
+        ..refreshAll();
     });
   }
 
@@ -33,13 +36,13 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     super.dispose();
   }
 
-  /// 앱으로 돌아올 때마다 걸음을 다시 읽는다.
+  /// 앱으로 돌아올 때마다 걸음을 다시 읽어 올리고 그룹 현황을 받는다.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) StoreScope.of(context).refreshSteps();
+    if (state == AppLifecycleState.resumed) StoreScope.of(context).refreshAll();
   }
 
-  static const _titles = ['같이만보', '그룹', '알림', '정산', '설정'];
+  static const _titles = ['같이만보', '그룹', '알림', '설정'];
 
   @override
   Widget build(BuildContext context) {
@@ -47,8 +50,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       const HomePage(),
       const _Soon('그룹 목록은 홈에서 볼 수 있어요.'),
       const NotificationsPage(),
-      const SettlementPage(),
-      const _Soon('알림 시간과 걸음 연동을 여기서 바꿔요.'),
+      const SettingsPage(),
     ];
     return Scaffold(
       appBar: AppBar(
@@ -69,7 +71,6 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
           NavigationDestination(icon: Icon(Icons.home_outlined), label: '홈'),
           NavigationDestination(icon: Icon(Icons.group_outlined), label: '그룹'),
           NavigationDestination(icon: Icon(Icons.notifications_none), label: '알림'),
-          NavigationDestination(icon: Icon(Icons.account_balance_wallet_outlined), label: '정산'),
           NavigationDestination(icon: Icon(Icons.settings_outlined), label: '설정'),
         ],
       ),

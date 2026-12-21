@@ -12,13 +12,22 @@ abstract final class AppColors {
   static const card = Color(0xFF181C19);
   static const line = Color(0xFF2B312C);
   static const rule = Color(0x29F1F0EA);
+  static const scrim = Color(0xC7080A09); // 사용법 안내 때 화면을 덮는 어둠
 
   /// 포인트(형광 연두). 선·면·큰 글자에. 이 위에 올리는 글자는 [onAccent].
   static const accent = Color(0xFFB8F04A);
   static const onAccent = Color(0xFF10200A);
+}
 
-  /// 벌금 금액 전용. 다른 데 쓰지 않는다.
-  static const penalty = Color(0xFFFF8A65);
+/// 로그인 버튼 전용 브랜드 색. 각 회사 로그인 버튼 가이드를 따르고, 다른 데 쓰지 않는다.
+abstract final class BrandColors {
+  static const kakao = Color(0xFFFEE500);
+  static const onKakao = Color(0xD9000000);
+  static const google = Color(0xFFFFFFFF);
+  static const onGoogle = Color(0xFF1F1F1F);
+  static const googleBorder = Color(0xFF747775);
+  static const apple = Color(0xFF000000);
+  static const onApple = Color(0xFFFFFFFF);
 }
 
 abstract final class AppSpace {
