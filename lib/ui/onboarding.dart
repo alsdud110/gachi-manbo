@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../data/mock.dart' show comma;
 import '../data/store.dart';
 import '../theme/tokens.dart';
 import 'common.dart';
@@ -56,22 +57,24 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 onPageChanged: (i) => setState(() => _index = i),
                 children: const [
                   _Page(
-                    big: '10,000',
+                    big: 10000,
+                    format: comma,
                     label: '같이만보',
                     title: ['하루 만 보,', '혼자 말고 같이'],
                     body: '가족·친구와 그룹을 만들어 오늘 걸음을 서로 확인해요.',
                   ),
                   _Page(
-                    big: '2,000',
-                    label: '벌금',
-                    title: ['못 채운 사람은', '벌금이 쌓여요'],
-                    body: '금액은 그룹마다 정해요. 앱은 계산만 하고, 돈은 멤버끼리 직접 주고받아요.',
+                    big: 24,
+                    format: _hour,
+                    label: '마감',
+                    title: ['밤 12시까지', '채웠는지 확인해요'],
+                    body: '목표 걸음은 그룹마다 정해요. 자정이 지나면 그날 달성했는지 기록돼요.',
                   ),
                   _Page(
-                    big: '4',
+                    big: 4,
                     label: '알림',
                     title: ['하루 네 번,', '시작부터 결과까지'],
-                    body: '아침 시작, 저녁 현황, 마감 2시간 전, 자정 결과를 알려줘요.',
+                    body: '알림 탭에서 켜면 아침·저녁·마감 2시간 전·자정에 이 휴대폰이 알려줘요.',
                   ),
                 ],
               ),
@@ -100,10 +103,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 }
 
-class _Page extends StatelessWidget {
-  const _Page({required this.big, required this.label, required this.title, required this.body});
+String _hour(int h) => '$h:00';
+String _plain(int v) => '$v';
 
-  final String big;
+class _Page extends StatelessWidget {
+  const _Page({required this.big, this.format = _plain, required this.label, required this.title, required this.body});
+
+  /// 0 에서 이 값까지 차오르는 큰 숫자.
+  final int big;
+  final String Function(int) format;
   final String label;
   final List<String> title;
   final String body;
@@ -118,7 +126,13 @@ class _Page extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            FitLine(big, style: AppText.display.copyWith(color: AppColors.accent)),
+            // 숫자 카운트업(텍스트 애니메이션 1번). '동작 줄이기'면 바로 최종 값.
+            TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: big.toDouble()),
+              duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 1100),
+              curve: Curves.easeOutCubic,
+              builder: (_, v, _) => FitLine(format(v.round()), style: AppText.display.copyWith(color: AppColors.accent)),
+            ),
             const SizedBox(height: AppSpace.xxl),
             LineStagger(
               children: [

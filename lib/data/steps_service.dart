@@ -3,7 +3,7 @@ import 'package:health/health.dart';
 
 /// 걸음 연동 상태.
 enum StepsStatus {
-  /// 아직 연동 전(권한을 한 번도 요청하지 않음). 예시 걸음을 보여준다.
+  /// 아직 연동 전(권한을 한 번도 요청하지 않음). 걸음은 0보로 보여준다.
   notConnected,
 
   /// 이 기기에서 쓸 수 없음(웹·Health Connect 없음 등).

@@ -36,6 +36,14 @@ dependencies:
   cupertino_icons: ^1.0.8
   shared_preferences: ^2.5.6
   health: ^14.0.0
+  supabase_flutter: ^2.18.3
+  sign_in_with_apple: ^8.2.0
+  crypto: ^3.0.8
+  url_launcher: ^6.3.3
+  flutter_svg: ^2.3.4
+  flutter_local_notifications: ^23.2.0
+  timezone: ^0.11.2
+  flutter_timezone: ^5.1.1
 
 dev_dependencies:
   flutter_test:
@@ -47,6 +55,8 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  integration_test:
+    sdk: flutter
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -101,3 +111,7 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# shortcut: device_info_plus 13.x 는 iOS 26.1 SDK(isiOSAppOnVision)가 필요해 Xcode 26.0.1 에서 빌드 실패. Xcode 26.1+ 로 올리면 지운다.
+dependency_overrides:
+  device_info_plus: 11.5.0
