@@ -32,13 +32,30 @@ class NotificationsPage extends StatelessWidget {
         const SizedBox(height: AppSpace.sm),
         FlowText('인터넷 없이도 이 휴대폰이 정해진 시각에 직접 알려줘요.', style: AppText.caption),
         const SizedBox(height: AppSpace.lg),
-        Row(
-          children: [
-            Expanded(child: Text(store.notesOn ? '알림 켜짐' : '알림 꺼짐', style: AppText.body)),
-            store.notesOn
-                ? QuietButton('끄기', onPressed: () => _toggle(context, store))
-                : SizedBox(width: 120, child: AccentButton('알림 켜기', onPressed: () => _toggle(context, store))),
-          ],
+        // 켜짐·꺼짐이 같은 자리·같은 모양으로 보이게 스위치 하나로 둔다(행 전체를 눌러도 된다).
+        MergeSemantics(
+          child: InkWell(
+            onTap: () => _toggle(context, store),
+            child: SizedBox(
+              height: 48,
+              child: Row(
+                children: [
+                  Expanded(child: Text('알림 받기', style: AppText.body)),
+                  Switch(
+                    value: store.notesOn,
+                    onChanged: (_) => _toggle(context, store),
+                    thumbColor: WidgetStateProperty.resolveWith(
+                      (s) => s.contains(WidgetState.selected) ? AppColors.paper : AppColors.inkFaint,
+                    ),
+                    trackColor: WidgetStateProperty.resolveWith(
+                      (s) => s.contains(WidgetState.selected) ? AppColors.accent : AppColors.line,
+                    ),
+                    trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
         const SizedBox(height: AppSpace.lg),
         const Hairline(),
