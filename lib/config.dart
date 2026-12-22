@@ -13,6 +13,16 @@ class SupabaseConfig {
   static const redirectUrl = 'com.gachimanbo.app://login-callback';
 }
 
+/// 앱 기본 Google 로그인 (Google Cloud 프로젝트 gachi-manbo). 클라이언트 ID 는 공개값이다.
+/// Android 는 패키지명 + 서명 SHA-1 로 등록한 Android 클라이언트(업로드 키·디버그 키·Play 앱 서명 키)로 확인된다.
+class GoogleConfig {
+  /// 웹 클라이언트 — ID 토큰을 받을 서버(Supabase) 쪽. Supabase Google Client IDs 첫 번째 값.
+  static const serverClientId = '895406136747-recl7v8fcv6qvg4s3oul2fjq5vgvnu1j.apps.googleusercontent.com';
+
+  /// iOS 클라이언트. Info.plist 의 GIDClientID, 역순 URL 스킴과 같아야 한다.
+  static const iosClientId = '895406136747-ut4vf4tm7cj2qv78hbref8kdskegbsbd.apps.googleusercontent.com';
+}
+
 /// 앱 밖의 안내 페이지.
 class AppLinks {
   /// 개인정보 처리방침 (docs/privacy/index.html 을 GitHub Pages 로 공개한 주소).

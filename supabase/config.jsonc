@@ -391,10 +391,11 @@
         "skip_nonce_check": false,
         "email_optional": false
       },
-      // Google: gachi-manbo 프로젝트의 웹 클라이언트. 클라이언트 ID 는 공개값이다.
+      // Google: gachi-manbo 프로젝트의 웹 클라이언트, iOS 클라이언트(쉼표). 클라이언트 ID 는 공개값이다.
+      // 앱은 기본 Google 로그인 → ID 토큰. 토큰 aud 가 Android 는 웹, iOS 는 iOS 클라이언트다.
       "google": {
         "enabled": true,
-        "client_id": "895406136747-recl7v8fcv6qvg4s3oul2fjq5vgvnu1j.apps.googleusercontent.com",
+        "client_id": "895406136747-recl7v8fcv6qvg4s3oul2fjq5vgvnu1j.apps.googleusercontent.com,895406136747-ut4vf4tm7cj2qv78hbref8kdskegbsbd.apps.googleusercontent.com",
         "secret": "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)",
         "redirect_uri": "",
         "url": "",

@@ -64,6 +64,14 @@ class FakeAuth extends AuthService {
     await logout();
     return null;
   }
+
+  @override
+  Future<String?> signInReview(String email, String password) async {
+    if (email != 'review@example.com' || password != 'pw') return '이메일이나 비밀번호가 맞지 않아요. 다시 확인해 주세요';
+    _user = const AuthUser(uid: 'u1', nickname: '심사');
+    notifyListeners();
+    return null;
+  }
 }
 
 const _family = Group(
@@ -159,17 +167,21 @@ Future<Store> _store({
   FakeReminders? reminders,
 }) async {
   SharedPreferences.setMockInitialValues({'onboarded': onboarded, 'guide_seen': guideSeen});
-  final store = Store(await SharedPreferences.getInstance(),
-      steps: steps ?? FakeSteps(), groups: repo ?? FakeRepo([_family]), reminders: reminders ?? FakeReminders());
+  final store = Store(
+    await SharedPreferences.getInstance(),
+    steps: steps ?? FakeSteps(),
+    groups: repo ?? FakeRepo([_family]),
+    reminders: reminders ?? FakeReminders(),
+  );
   await store.refreshProfile(); // 앱에서는 로그인 직후 받는 내 목표·이름
   return store;
 }
 
 /// BrokenText·FlowText 는 줄바꿈 보호용 보이지 않는 글자(U+2060)를 넣으므로 빼고 비교한다.
 Finder _shown(String text) => find.byWidgetPredicate((w) {
-      final t = w is RichText ? w.text.toPlainText() : null; // Text 도 안에서 RichText 를 그리므로 RichText 만 본다
-      return t != null && t.replaceAll('\u2060', '') == text;
-    });
+  final t = w is RichText ? w.text.toPlainText() : null; // Text 도 안에서 RichText 를 그리므로 RichText 만 본다
+  return t != null && t.replaceAll('\u2060', '') == text;
+});
 
 /// 켜질 때 발자국 스플래시(1.4초)를 넘기고 앱 화면이 자리 잡을 때까지 진행한다.
 Future<void> _boot(WidgetTester tester) async {
@@ -303,7 +315,10 @@ void main() {
   group('서버 연결', () {
     test('실제 걸음을 읽으면 서버에 올린다', () async {
       final repo = FakeRepo();
-      final s = await _store(steps: FakeSteps(initial: StepsStatus.connected, steps: 6543), repo: repo);
+      final s = await _store(
+        steps: FakeSteps(initial: StepsStatus.connected, steps: 6543),
+        repo: repo,
+      );
       await s.refreshAll();
       expect(repo.uploaded, 6543);
     });
@@ -389,7 +404,12 @@ void main() {
   });
 
   testWidgets('목표를 안 정했으면 10,000보를 멋대로 보여주지 않는다', (tester) async {
-    await tester.pumpWidget(GachiManboApp(store: await _store(repo: FakeRepo(null, null)), auth: FakeAuth()));
+    await tester.pumpWidget(
+      GachiManboApp(
+        store: await _store(repo: FakeRepo(null, null)),
+        auth: FakeAuth(),
+      ),
+    );
     await _boot(tester);
     expect(find.textContaining('10,000'), findsNothing);
     expect(find.textContaining('8,240'), findsNothing); // 연동 전 지어낸 걸음 없음
@@ -406,7 +426,12 @@ void main() {
 
   testWidgets('알림 탭에서 켜고 끈다', (tester) async {
     final r = FakeReminders();
-    await tester.pumpWidget(GachiManboApp(store: await _store(reminders: r), auth: FakeAuth()));
+    await tester.pumpWidget(
+      GachiManboApp(
+        store: await _store(reminders: r),
+        auth: FakeAuth(),
+      ),
+    );
     await _boot(tester);
     await tester.tap(find.text('알림').last);
     await tester.pump(const Duration(seconds: 1));
@@ -419,7 +444,12 @@ void main() {
   });
 
   testWidgets('목표 없이 그룹 만들기를 누르면 목표부터 정하라고 막는다', (tester) async {
-    await tester.pumpWidget(GachiManboApp(store: await _store(repo: FakeRepo(null, null)), auth: FakeAuth()));
+    await tester.pumpWidget(
+      GachiManboApp(
+        store: await _store(repo: FakeRepo(null, null)),
+        auth: FakeAuth(),
+      ),
+    );
     await _boot(tester);
     await tester.tap(find.text('+ 만들기'));
     await tester.pumpAndSettle();
@@ -432,7 +462,12 @@ void main() {
 
   testWidgets('그룹 화면을 아래로 당기면 친구 걸음을 새로 받는다', (tester) async {
     final repo = FakeRepo([_family]);
-    await tester.pumpWidget(GachiManboApp(store: await _store(repo: repo), auth: FakeAuth()));
+    await tester.pumpWidget(
+      GachiManboApp(
+        store: await _store(repo: repo),
+        auth: FakeAuth(),
+      ),
+    );
     await _boot(tester);
     await tester.tap(find.text('우리 가족 만보방'));
     await tester.pumpAndSettle();
@@ -469,7 +504,12 @@ void main() {
   });
 
   testWidgets('그룹이 없으면 만들기·코드 안내가 보인다', (tester) async {
-    await tester.pumpWidget(GachiManboApp(store: await _store(repo: FakeRepo()), auth: FakeAuth()));
+    await tester.pumpWidget(
+      GachiManboApp(
+        store: await _store(repo: FakeRepo()),
+        auth: FakeAuth(),
+      ),
+    );
     await _boot(tester);
     expect(
       find.byWidgetPredicate((w) => w is Text && (w.data ?? '').replaceAll('\u2060', '').contains('아직 그룹이 없어요')),
@@ -517,6 +557,25 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('로그인에 실패했어요. 잠시 뒤 다시 시도해 주세요'), findsOneWidget);
     expect(find.text('Google로 시작하기'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+  });
+
+  testWidgets('로그인 화면의 같이만보를 길게 누르면 심사용 이메일 로그인이 나온다', (tester) async {
+    await tester.pumpWidget(GachiManboApp(store: await _store(), auth: FakeAuth(signedIn: false)));
+    await _boot(tester);
+    expect(find.text('심사용 로그인'), findsNothing);
+    await tester.longPress(find.text('같이만보'));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('심사용 로그인'), findsOneWidget);
+    await tester.enterText(find.byType(EditableText).at(0), 'review@example.com');
+    await tester.enterText(find.byType(EditableText).at(1), 'wrong');
+    await tester.tap(find.text('로그인'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('이메일이나 비밀번호가 맞지 않아요. 다시 확인해 주세요'), findsOneWidget);
+    await tester.enterText(find.byType(EditableText).at(1), 'pw');
+    await tester.tap(find.text('로그인'));
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.text('나의 그룹'), findsOneWidget);
     await tester.pump(const Duration(seconds: 3));
   });
 
