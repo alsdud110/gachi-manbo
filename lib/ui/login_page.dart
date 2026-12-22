@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../data/auth.dart';
@@ -51,7 +52,11 @@ class _LoginPageState extends State<LoginPage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Spacer(),
-              Text('같이만보', style: AppText.label.copyWith(color: AppColors.accent)),
+              // 길게 누르면 스토어 심사용 이메일 로그인(일반 사용자에게는 보이지 않는 입구).
+              GestureDetector(
+                onLongPress: _idle ? () => showAppSheet<void>(context, (_) => _ReviewLogin(auth: auth)) : null,
+                child: Text('같이만보', style: AppText.label.copyWith(color: AppColors.accent)),
+              ),
               const SizedBox(height: AppSpace.sm),
               const BrokenText(['로그인하고', '같이 걸어요'], style: AppText.title),
               const SizedBox(height: AppSpace.md),
@@ -70,6 +75,94 @@ class _LoginPageState extends State<LoginPage> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// 스토어 심사용 이메일 로그인 시트. 계정은 Supabase 에서 미리 만든 것만 쓴다(여기서 가입하지 않는다).
+class _ReviewLogin extends StatefulWidget {
+  const _ReviewLogin({required this.auth});
+  final AuthService auth;
+
+  @override
+  State<_ReviewLogin> createState() => _ReviewLoginState();
+}
+
+class _ReviewLoginState extends State<_ReviewLogin> {
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    final error = await widget.auth.signInReview(_email.text, _password.text);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (error != null) {
+      showAppSnack(context, error);
+      return;
+    }
+    Navigator.of(context).pop();
+  }
+
+  InputDecoration _deco(String hint) => InputDecoration(
+    hintText: hint,
+    hintStyle: AppText.body.copyWith(color: AppColors.inkFaint),
+    enabledBorder: const UnderlineInputBorder(borderSide: BorderSide(color: AppColors.line, width: 1.5)),
+    focusedBorder: const UnderlineInputBorder(borderSide: BorderSide(color: AppColors.accent, width: 1.5)),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(
+        AppSpace.xl,
+        AppSpace.lg,
+        AppSpace.xl,
+        AppSpace.xl + MediaQuery.viewInsetsOf(context).bottom,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('심사용 로그인', style: AppText.headline),
+          const SizedBox(height: AppSpace.lg),
+          TextField(
+            controller: _email,
+            keyboardType: TextInputType.emailAddress,
+            autocorrect: false,
+            inputFormatters: [FilteringTextInputFormatter.deny(RegExp(r'\s'))],
+            style: AppText.body,
+            cursorColor: AppColors.accent,
+            decoration: _deco('이메일'),
+          ),
+          const SizedBox(height: AppSpace.md),
+          TextField(
+            controller: _password,
+            obscureText: true,
+            autocorrect: false,
+            style: AppText.body,
+            cursorColor: AppColors.accent,
+            decoration: _deco('비밀번호'),
+            onSubmitted: (_) => _submit(),
+          ),
+          const SizedBox(height: AppSpace.xl),
+          _busy
+              ? const SizedBox(
+                  height: 52,
+                  child: Center(child: LinearSpinner(color: AppColors.accent)),
+                )
+              : AccentButton('로그인', onPressed: _submit),
+        ],
       ),
     );
   }
@@ -98,26 +191,26 @@ class _SocialButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final (bg, fg, border, logo, label) = switch (provider) {
       SocialProvider.kakao => (
-          BrandColors.kakao,
-          BrandColors.onKakao,
-          null,
-          SvgPicture.string(_kakaoSymbol, width: 20, height: 20),
-          '카카오로 시작하기',
-        ),
+        BrandColors.kakao,
+        BrandColors.onKakao,
+        null,
+        SvgPicture.string(_kakaoSymbol, width: 20, height: 20),
+        '카카오로 시작하기',
+      ),
       SocialProvider.google => (
-          BrandColors.google,
-          BrandColors.onGoogle,
-          BrandColors.googleBorder,
-          SvgPicture.string(_googleG, width: 20, height: 20),
-          'Google로 시작하기',
-        ),
+        BrandColors.google,
+        BrandColors.onGoogle,
+        BrandColors.googleBorder,
+        SvgPicture.string(_googleG, width: 20, height: 20),
+        'Google로 시작하기',
+      ),
       SocialProvider.apple => (
-          BrandColors.apple,
-          BrandColors.onApple,
-          null,
-          const Icon(Icons.apple, size: 24, color: BrandColors.onApple),
-          'Apple로 계속하기',
-        ),
+        BrandColors.apple,
+        BrandColors.onApple,
+        null,
+        const Icon(Icons.apple, size: 24, color: BrandColors.onApple),
+        'Apple로 계속하기',
+      ),
     };
     return Semantics(
       button: true,

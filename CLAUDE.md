@@ -119,8 +119,16 @@ flutter build apk --debug
 - 다른 앱(하루살이, nagado)의 프로젝트·DB 는 사용자 확인 없이 바꾸거나 지우지 않는다.
 - 알려진 한계: 멤버 걸음은 각자 앱을 열 때 올라간다(백그라운드 동기화 없음). 안드로이드 Health Connect 권한 창과 iOS 빌드는 실기기·Mac 에서 확인 전.
 
+## 출시 상태 (2026-12-22)
+
+- iOS 1.0(1) 심사 제출(ASC 6850619794). Android 1.0.0(2) Play 내부 테스트 + 비공개 테스트 검토 제출(4973117340800223330). 자세한 값·다시 올리는 법은 `docs/store/listing.md`.
+- Google 로그인은 앱 기본 방식(`google_sign_in` + `signInWithIdToken`, nonce 포함)으로 바꿨다. Android 는 업로드 키·디버그 키·Play 앱 서명 키 SHA-1 클라이언트가 각각 Google Cloud 에 있다.
+- 스토어 심사용 로그인: 로그인 화면 '같이만보' 글자 길게 누르기 → 이메일·비밀번호(`AuthService.signInReview`). 가입 화면은 없고 계정은 Supabase 에서 만든 것만.
+- 출시 서명: `android/key.properties` + `android/upload-keystore.jks`(git 제외). 잃어버리면 Play 업데이트를 못 올린다.
+
 ## 다음 할 일
 
-1. **출시 준비 때 같이:** Google 로그인을 웹 로그인(Supabase 주소가 Google 동의 화면에 보임) → 앱 기본 Google 로그인(`google_sign_in` + `signInWithIdToken`, 애플과 같은 방식)으로 바꾼다. Google Cloud `gachi-manbo` 에 iOS 클라이언트(번들 ID)·Android 클라이언트(업로드·Play 서명 SHA-1) 추가 → Supabase Google Client IDs 에 추가(쉼표). 카카오는 웹 로그인 그대로. 2026-12-22 대표 결정(맞춤 도메인 유료 대신).
+1. Play 비공개 테스트 검토 통과 확인 → 테스터 12명 이상 참여 상태로 14일(2027-01-05 이후) → 프로덕션 액세스 신청.
+2. 출시 뒤 AdMob 에서 두 앱에 스토어 연결(그 전엔 광고 제한).
 
 서버(호스팅 `qszvzlijbyrovyfpookm`)에 적용 완료: `supabase/migrations/` 네 파일(계정 삭제, 개인 목표 profiles.goal_steps, 핵심 스키마 — 프로필·그룹·멤버·일별 걸음·자정 기록 + RLS + 초대 코드 + 매일 KST 00:05 달성/미달 기록 pg_cron, 벌금 제거). 검사: `bash supabase/check_remote.sh`(읽기 전용), `bash supabase/tests/api_smoke.sh`(앱이 보내는 요청 그대로, 임시 익명 계정 만들고 지움), `supabase/tests/core_schema_test.sql`(SQL Editor 에서 실행, rollback 이라 데이터 안 남음, 결과 ALL PASSED).

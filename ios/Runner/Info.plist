@@ -6,8 +6,6 @@
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
-	<key>NSHealthShareUsageDescription</key>
-	<string>오늘 걸음 수를 읽어 그룹 미션 달성 여부를 계산해요. 읽기만 하고 수정하지 않아요.</string>
 	<key>CFBundleDisplayName</key>
 	<string>같이만보</string>
 	<key>CFBundleExecutable</key>
@@ -17,17 +15,53 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>gachi_manbo</string>
+	<string>같이만보</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
 	<string>$(FLUTTER_BUILD_NAME)</string>
 	<key>CFBundleSignature</key>
 	<string>????</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.gachimanbo.app</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.895406136747-ut4vf4tm7cj2qv78hbref8kdskegbsbd</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>GADApplicationIdentifier</key>
+	<string>ca-app-pub-7446781962805745~1322541017</string>
+	<key>GIDClientID</key>
+	<string>895406136747-ut4vf4tm7cj2qv78hbref8kdskegbsbd.apps.googleusercontent.com</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSHealthShareUsageDescription</key>
+	<string>오늘 걸음 수를 읽어 그룹 미션 달성 여부를 계산해요. 읽기만 하고 수정하지 않아요.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>같이만보는 걸음 수를 읽기만 하고 건강 앱에 기록하거나 고치지 않아요.</string>
+	<key>SKAdNetworkItems</key>
+	<array>
+		<dict>
+			<key>SKAdNetworkIdentifier</key>
+			<string>cstr6suwn9.skadnetwork</string>
+		</dict>
+	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
@@ -67,28 +101,6 @@
 		<string>UIInterfaceOrientationPortraitUpsideDown</string>
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
-	</array>
-	<key>CFBundleURLTypes</key>
-	<array>
-		<dict>
-			<key>CFBundleTypeRole</key>
-			<string>Editor</string>
-			<key>CFBundleURLSchemes</key>
-			<array>
-				<string>com.gachimanbo.app</string>
-			</array>
-		</dict>
-	</array>
-	<!-- AdMob 앱 ID (가운데가 ~). -->
-	<key>GADApplicationIdentifier</key>
-	<string>ca-app-pub-7446781962805745~1322541017</string>
-	<!-- 광고 성과를 Google 에 알리는 데 쓰는 식별자 (Google 광고 네트워크) -->
-	<key>SKAdNetworkItems</key>
-	<array>
-		<dict>
-			<key>SKAdNetworkIdentifier</key>
-			<string>cstr6suwn9.skadnetwork</string>
-		</dict>
 	</array>
 </dict>
 </plist>

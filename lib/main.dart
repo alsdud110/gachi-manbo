@@ -34,6 +34,13 @@ class GachiManboApp extends StatelessWidget {
           title: '같이만보',
           debugShowCheckedModeBanner: false,
           theme: buildTheme(),
+          // 아이패드·가로 화면에서 늘어지지 않게 휴대폰 폭으로 가운데에 둔다.
+          builder: (context, child) => ColoredBox(
+            color: AppColors.paper,
+            child: Center(
+              child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 640), child: child),
+            ),
+          ),
           // 켜질 때 두 발이 쿵·쿵 디딘 뒤 앱으로 넘어간다(시스템 실행 화면은 먹색만).
           home: const FootstepSplash(child: _Gate()),
         ),

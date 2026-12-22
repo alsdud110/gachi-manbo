@@ -13,6 +13,9 @@ import 'common.dart';
 class BannerSlot extends StatefulWidget {
   const BannerSlot({super.key});
 
+  /// 스토어 스크린샷을 찍을 때 끈다(테스트 광고가 찍히지 않게).
+  static bool enabled = true;
+
   @override
   State<BannerSlot> createState() => _BannerSlotState();
 }
@@ -30,7 +33,7 @@ class _BannerSlotState extends State<BannerSlot> {
 
   Future<void> _load() async {
     final unit = AdConfig.bannerUnitId;
-    if (unit == null) return;
+    if (unit == null || !BannerSlot.enabled) return;
     try {
       await (_init ??= MobileAds.instance.initialize());
       if (!mounted) return;

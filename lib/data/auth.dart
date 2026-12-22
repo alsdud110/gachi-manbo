@@ -5,6 +5,7 @@ import 'dart:math';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthUser;
 import 'package:url_launcher/url_launcher.dart' show closeInAppWebView;
@@ -43,6 +44,10 @@ abstract class AuthService extends ChangeNotifier {
   bool get devSignInAvailable => false;
   Future<String?> signInDev() async => '개발 빌드에서만 쓸 수 있어요';
 
+  /// 스토어 심사용: 이메일·비밀번호 계정(Supabase 에서 대표가 직접 만든 1개)으로 로그인.
+  /// 로그인 화면의 '같이만보' 글자를 길게 누르면 나온다. 가입 화면은 두지 않는다.
+  Future<String?> signInReview(String email, String password) async => '지원하지 않는 로그인이에요';
+
   Future<void> logout();
 
   /// 서버의 계정·기록을 지운다. 성공하면 null, 실패하면 안내 문구 (계정은 그대로 둔다).
@@ -51,9 +56,10 @@ abstract class AuthService extends ChangeNotifier {
 
 /// Supabase 로그인 (하루살이 구조를 따른다).
 ///
-/// - 카카오·구글: Supabase 웹 로그인. iOS 는 앱 안의 Safari 창으로, Android 는 기본 브라우저로 열고
-///   [SupabaseConfig.redirectUrl] 로 돌아온다. 앱에 카카오·구글 SDK 를 넣지 않는다.
-/// - Apple: iOS 기본 로그인 창 → ID 토큰을 Supabase 에 넘긴다.
+/// - 카카오: Supabase 웹 로그인. iOS 는 앱 안의 Safari 창으로, Android 는 기본 브라우저로 열고
+///   [SupabaseConfig.redirectUrl] 로 돌아온다. 앱에 카카오 SDK 를 넣지 않는다.
+/// - 구글·Apple: 휴대폰 기본 로그인 창 → ID 토큰을 Supabase 에 넘긴다.
+///   (구글을 웹 로그인으로 하면 동의 화면에 Supabase 주소가 보여서 바꿨다. 2026-12-22)
 class SupabaseAuthService extends AuthService {
   SupabaseAuthService() {
     _sub = _auth.onAuthStateChange.listen(
@@ -87,10 +93,13 @@ class SupabaseAuthService extends AuthService {
     final u = _auth.currentUser;
     if (u == null) return null;
     final meta = u.userMetadata ?? const {};
-    final nick = ['nickname', 'name', 'full_name', 'user_name', 'preferred_username']
-        .map((k) => meta[k])
-        .whereType<String>()
-        .firstWhere((v) => v.trim().isNotEmpty, orElse: () => '');
+    final nick = [
+      'nickname',
+      'name',
+      'full_name',
+      'user_name',
+      'preferred_username',
+    ].map((k) => meta[k]).whereType<String>().firstWhere((v) => v.trim().isNotEmpty, orElse: () => '');
     final provider = SocialProvider.values.where((p) => p.name == u.appMetadata['provider']).firstOrNull;
     return AuthUser(uid: u.id, nickname: nick, provider: provider);
   }
@@ -102,9 +111,9 @@ class SupabaseAuthService extends AuthService {
   Future<String?> signIn(SocialProvider provider) async {
     try {
       switch (provider) {
-        case SocialProvider.kakao || SocialProvider.google:
+        case SocialProvider.kakao:
           final opened = await _auth.signInWithOAuth(
-            provider == SocialProvider.kakao ? OAuthProvider.kakao : OAuthProvider.google,
+            OAuthProvider.kakao,
             redirectTo: SupabaseConfig.redirectUrl,
             // iOS: 기본 브라우저로 내보내면 App Store 심사(Guideline 4)에서 반려된다.
             authScreenLaunchMode: _isIOS ? LaunchMode.inAppBrowserView : LaunchMode.externalApplication,
@@ -112,9 +121,15 @@ class SupabaseAuthService extends AuthService {
           _loginSheetOpen = opened && _isIOS;
           // 결과는 앱으로 돌아올 때 onAuthStateChange 로 들어온다.
           return opened ? null : '로그인 화면을 열지 못했어요. 다시 시도해 주세요';
+        case SocialProvider.google:
+          return await _google();
         case SocialProvider.apple:
           return await _apple();
       }
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled) return '';
+      debugPrint('google sign-in failed: ${e.code}');
+      return '구글 로그인에 실패했어요. 잠시 뒤 다시 시도해 주세요';
     } on SignInWithAppleAuthorizationException catch (e) {
       if (e.code == AuthorizationErrorCode.canceled) return '';
       return 'Apple 로그인에 실패했어요. 잠시 뒤 다시 시도해 주세요';
@@ -143,6 +158,49 @@ class SupabaseAuthService extends AuthService {
       return '익명 로그인이 꺼져 있어요. Supabase 에서 Allow anonymous sign-ins 를 켜 주세요';
     } catch (e) {
       debugPrint('dev sign-in failed: $e');
+      return '인터넷 연결을 확인하고 다시 시도해 주세요';
+    }
+  }
+
+  // shortcut: google_sign_in 은 initialize 를 앱 실행당 한 번만 허용해서 nonce 도 실행당 하나다.
+  // 같은 실행 안에서 다시 로그인하면 같은 nonce 를 쓴다(토큰 자체는 매번 새로 받는다).
+  static final String _googleNonce = _nonce();
+  static Future<void>? _googleInit;
+
+  Future<String?> _google() async {
+    await (_googleInit ??= GoogleSignIn.instance.initialize(
+      clientId: _isIOS ? GoogleConfig.iosClientId : null,
+      serverClientId: GoogleConfig.serverClientId,
+      nonce: sha256.convert(utf8.encode(_googleNonce)).toString(),
+    ));
+    final account = await GoogleSignIn.instance.authenticate();
+    final token = account.authentication.idToken;
+    if (token == null) return '구글 로그인에 실패했어요. 다시 시도해 주세요';
+    await _auth.signInWithIdToken(provider: OAuthProvider.google, idToken: token, nonce: _googleNonce);
+    return null;
+  }
+
+  /// 다음 로그인 때 구글 계정을 다시 고를 수 있게 휴대폰의 구글 로그인 상태도 지운다.
+  Future<void> _googleSignOut() async {
+    if (_googleInit == null) return;
+    try {
+      await GoogleSignIn.instance.signOut();
+    } catch (e) {
+      debugPrint('google sign-out failed: $e');
+    }
+  }
+
+  @override
+  Future<String?> signInReview(String email, String password) async {
+    if (email.trim().isEmpty || password.isEmpty) return '이메일과 비밀번호를 넣어 주세요';
+    try {
+      await _auth.signInWithPassword(email: email.trim(), password: password);
+      return null;
+    } on AuthException catch (e) {
+      debugPrint('review sign-in failed: ${e.statusCode}');
+      return '이메일이나 비밀번호가 맞지 않아요. 다시 확인해 주세요';
+    } catch (e) {
+      debugPrint('review sign-in failed: $e');
       return '인터넷 연결을 확인하고 다시 시도해 주세요';
     }
   }
@@ -176,6 +234,7 @@ class SupabaseAuthService extends AuthService {
     } catch (e) {
       debugPrint('sign-out failed: $e');
     }
+    await _googleSignOut();
     notifyListeners();
   }
 
@@ -192,6 +251,7 @@ class SupabaseAuthService extends AuthService {
     try {
       await _auth.signOut(scope: SignOutScope.local);
     } catch (_) {}
+    await _googleSignOut();
     notifyListeners();
     return null;
   }
