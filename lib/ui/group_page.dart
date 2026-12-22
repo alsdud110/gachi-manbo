@@ -35,14 +35,7 @@ class GroupPage extends StatelessWidget {
             const SizedBox(height: AppSpace.xs),
             FlowText('하루 ${comma(g.goal)}보 걷기', style: AppText.title),
             const SizedBox(height: AppSpace.lg),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                _Stat('${g.doneCount}', '달성', AppColors.accent),
-                const SizedBox(width: AppSpace.xl),
-                _Stat('${g.failCount}', '아직', AppColors.ink),
-              ],
-            ),
+            _TodaySummary(done: g.doneCount, total: g.members.length),
             const SizedBox(height: AppSpace.xl),
             if (g.inviteCode.isNotEmpty) ...[_InviteCode(code: g.inviteCode), const SizedBox(height: AppSpace.xl)],
             if (g.yesterday.isNotEmpty) ...[_Yesterday(results: g.yesterday), const SizedBox(height: AppSpace.xl)],
@@ -151,20 +144,44 @@ class _InviteCode extends StatelessWidget {
   );
 }
 
-class _Stat extends StatelessWidget {
-  const _Stat(this.value, this.label, this.color);
-  final String value, label;
-  final Color color;
+/// 오늘 달성 요약: "3 / 5명 달성" 한 덩어리 + 진행선 + 한 줄 설명 (시안 A, 2026-12-22).
+class _TodaySummary extends StatelessWidget {
+  const _TodaySummary({required this.done, required this.total});
+  final int done, total;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(value, style: AppText.numberL.copyWith(color: color)),
-      const SizedBox(height: AppSpace.xs),
-      Text(label, style: AppText.caption),
-    ],
-  );
+  Widget build(BuildContext context) {
+    final left = total - done;
+    final note = total > 0 && left == 0
+        ? '모두 달성했어요'
+        : done == 0
+        ? '아직 아무도 못 채웠어요'
+        : '$left명이 아직 걷는 중이에요';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(
+                text: '$done',
+                style: AppText.numberL.copyWith(color: done > 0 ? AppColors.accent : AppColors.inkFaint),
+              ),
+              TextSpan(
+                text: ' / $total',
+                style: AppText.number.copyWith(color: AppColors.inkFaint),
+              ),
+              TextSpan(text: '명 달성', style: AppText.body),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpace.sm),
+        ProgressLine(value: total == 0 ? 0 : done / total),
+        const SizedBox(height: AppSpace.xs),
+        Text(note, style: AppText.caption),
+      ],
+    );
+  }
 }
 
 class _MemberRow extends StatelessWidget {
@@ -178,33 +195,48 @@ class _MemberRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final done = member.steps >= goal;
+    // 이름과 걸음 수를 한 줄로 묶고, 아래에 진행선 → 어제 결과 / 오늘 남은 걸음 (시안 A, 2026-12-22).
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpace.md),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Expanded(
+                child: Text(
                   member.isMe ? '${member.name} (나)' : member.name,
                   style: AppText.body,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(height: AppSpace.sm),
-                ProgressLine(value: member.steps / goal, color: done ? AppColors.accent : AppColors.inkFaint),
-                if (yesterday != null) ...[
-                  const SizedBox(height: AppSpace.xs),
-                  Text(yesterday! ? '어제 달성' : '어제 미달', style: AppText.caption),
-                ],
-              ],
-            ),
+              ),
+              const SizedBox(width: AppSpace.md),
+              Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(text: comma(member.steps), style: AppText.number),
+                    TextSpan(text: '보', style: AppText.caption),
+                  ],
+                ),
+                maxLines: 1,
+              ),
+            ],
           ),
-          const SizedBox(width: AppSpace.lg),
-          Text(comma(member.steps), style: AppText.number),
-          const SizedBox(width: AppSpace.sm),
-          Icon(done ? Icons.check : Icons.remove, size: 20, color: done ? AppColors.accent : AppColors.inkFaint),
+          const SizedBox(height: AppSpace.sm),
+          ProgressLine(value: member.steps / goal, color: done ? AppColors.accent : AppColors.inkFaint),
+          const SizedBox(height: AppSpace.xs),
+          Row(
+            children: [
+              Expanded(child: Text(yesterday == null ? '' : (yesterday! ? '어제 달성' : '어제 미달'), style: AppText.caption)),
+              Text(
+                done ? '오늘 달성' : '${comma(goal - member.steps)}보 남음',
+                style: AppText.caption.copyWith(color: done ? AppColors.accent : AppColors.inkFaint),
+              ),
+            ],
+          ),
         ],
       ),
     );

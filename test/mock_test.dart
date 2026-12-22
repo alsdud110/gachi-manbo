@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart' show Switch;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gachi_manbo/data/auth.dart';
@@ -435,11 +436,15 @@ void main() {
     await _boot(tester);
     await tester.tap(find.text('알림').last);
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('알림 꺼짐'), findsOneWidget);
-    await tester.tap(find.text('알림 켜기'));
+    expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+    await tester.tap(find.byType(Switch));
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('알림 켜짐'), findsOneWidget);
+    expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
     expect(r.scheduled, hasLength(4));
+    await tester.tap(find.text('알림 받기'));
+    await tester.pump(const Duration(seconds: 1));
+    expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+    expect(r.scheduled, isNull);
     await tester.pump(const Duration(seconds: 3));
   });
 
@@ -460,6 +465,15 @@ void main() {
     expect(find.text('내 하루 목표'), findsOneWidget);
   });
 
+  testWidgets('그룹 화면 위에 오늘 몇 명 중 몇 명이 채웠는지 보인다', (tester) async {
+    await tester.pumpWidget(GachiManboApp(store: await _store(), auth: FakeAuth()));
+    await _boot(tester);
+    await tester.tap(find.text('우리 가족 만보방'));
+    await tester.pumpAndSettle();
+    expect(find.text('3 / 5명 달성', findRichText: true), findsOneWidget);
+    expect(find.text('2명이 아직 걷는 중이에요'), findsOneWidget);
+  });
+
   testWidgets('그룹 화면을 아래로 당기면 친구 걸음을 새로 받는다', (tester) async {
     final repo = FakeRepo([_family]);
     await tester.pumpWidget(
@@ -472,7 +486,7 @@ void main() {
     await tester.tap(find.text('우리 가족 만보방'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('할머니'), 200);
-    expect(find.text('5,300'), findsOneWidget);
+    expect(find.text('5,300보', findRichText: true), findsOneWidget);
     // 그사이 할머니가 앱을 열어 걸음을 올렸다
     repo.groups[0] = Group(
       id: _family.id,
@@ -488,8 +502,8 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('할머니'), 200);
-    expect(find.text('9,876'), findsOneWidget);
-    expect(find.text('5,300'), findsNothing);
+    expect(find.text('9,876보', findRichText: true), findsOneWidget);
+    expect(find.text('5,300보', findRichText: true), findsNothing);
   });
 
   testWidgets('켜질 때 발자국 스플래시가 1.4초 뒤 사라지고, 그 뒤에 앱 화면이 시작된다', (tester) async {
