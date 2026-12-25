@@ -96,11 +96,13 @@ The app does not handle money. There are no bets, penalties or payments. Ads: a 
 |---|---|
 | App Store Connect 앱 ID | 6850619794 (SKU gachimanbo-ios-001, 한국·미국, 무료, 건강 및 피트니스/라이프스타일) |
 | iOS 1.0 | 빌드 1 심사 제출 → 2.1 정보 요청 반려(실기기 녹화·7개 답변 요구) → 답장 + 녹화(gachimanbo-demo-build4.mp4) 첨부, **빌드 4로 재제출(2026-12-22 23:03)**. 로그인 정보 review@gachimanbo.app(비밀번호는 대표가 입력). 답장 원문 `docs/store/review_reply.md`. TestFlight 내부 그룹 `testflight`(alsdudlove010@gmail.com) |
+| iOS 1.0.1 | 1.0 은 판매 중. 1.0.1(빌드 5) 버전 f2a15465-255d-48c7-8fe0-5cb72de70991, 심사 제출 2026-12-25(reviewSubmission cb56c1eb-…), 승인 후 자동 출시. 새 기능: 홈 화면 그룹 위젯·그룹 편집·애플 이름 수정. 심사 정보·데모 계정은 1.0 것 그대로 |
 | iOS 규정 준수 | 규제 대상 의료 기기 "아니요"(건강 카테고리라 필수) |
 | Play 앱 ID | 4973117340800223330 (건강/운동) |
 | Play 내부 테스트 | 2 (1.0.0) 출시됨(심사용 로그인 포함, 2026-12-22), 테스터 목록 "테스터"(4명). 참여 https://play.google.com/apps/testing/com.gachimanbo.app |
 | Play 앱 콘텐츠 | 11개 선언 모두 완료(로그인 세부정보: Review account / review@gachimanbo.app, 비밀번호는 대표만 앎). 타겟층 13세 이상, 콘텐츠 등급 전체이용가 |
 | Play 비공개 테스트(Alpha) | 4 (1.0.0)(2026-12-22 교체·검토 제출, 스크린샷 4장 교체 포함), 대한민국, 테스터 "테스트1127"(57) + "테스터"(4), 의견 alsdudlove010@gmail.com. **2026-12-22 검토 제출**. 12명 이상 참여 상태로 14일 지나면 프로덕션 신청 가능 |
+| Play 비공개 테스트 1.0.1 | 5 (1.0.1) Alpha 새 버전(출시 노트 ko-KR 3줄), **2026-12-25 검토 제출**. release APK 에뮬레이터 실행·위젯 배치에서 FATAL 없음 확인 |
 | 심사용 로그인 | 로그인 화면의 '같이만보' 글자를 **길게 누르면** 이메일·비밀번호 시트. 계정은 대표가 Supabase → Authentication → Users → Add user(Auto Confirm)로 만든 1개. 비밀번호는 Play 로그인 세부정보에 대표가 직접 입력(문서·채팅에 적지 않는다) |
 | Play 앱 서명 키 SHA-1 | 35:A6:EC:1D:E9:9B:D2:CD:54:C0:AA:6F:0C:12:6F:FE:F6:74:27:6F |
 | AdMob | Android ~1853024058 · iOS ~1322541017, 배너 /8987765273 · /3471714716 |

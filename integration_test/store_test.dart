@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gachi_manbo/data/auth.dart';
 import 'package:gachi_manbo/data/groups.dart';
+import 'package:gachi_manbo/data/home_widgets.dart';
 import 'package:gachi_manbo/data/reminders.dart';
 import 'package:gachi_manbo/data/steps_service.dart';
 import 'package:gachi_manbo/data/store.dart';
@@ -66,11 +67,18 @@ const _friends = Group(
   ],
 );
 
+class _Widgets extends HomeWidgets {
+  @override
+  Future<void> save({required bool signedIn, required int steps, required bool linked, List<Group> groups = const []}) async {}
+}
+
 class _Repo implements GroupRepo {
   @override
   Future<List<Group>> fetchGroups() async => const [_family, _friends];
   @override
   Future<String?> createGroup(String name, int goal) async => null;
+  @override
+  Future<String?> updateGroup(Group group, String name, int goal) async => null;
   @override
   Future<String?> joinGroup(String code) async => null;
   @override
@@ -118,7 +126,7 @@ void main() {
     await prefs.setBool('onboarded', true);
     await prefs.setBool('guide_seen', true);
     await prefs.setBool('notes_on', true);
-    final store = Store(prefs, steps: _Steps(), groups: _Repo(), reminders: _Notes());
+    final store = Store(prefs, steps: _Steps(), groups: _Repo(), reminders: _Notes(), widgets: _Widgets());
     await store.refreshProfile();
     final auth = _Auth();
     await t.pumpWidget(GachiManboApp(store: store, auth: auth));

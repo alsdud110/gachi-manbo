@@ -30,6 +30,7 @@
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>com.gachimanbo.app</string>
+				<string>gachimanbo</string>
 			</array>
 		</dict>
 		<dict>

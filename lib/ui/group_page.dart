@@ -6,6 +6,7 @@ import '../data/mock.dart';
 import '../data/store.dart';
 import '../theme/tokens.dart';
 import 'common.dart';
+import 'create_group_sheet.dart';
 import 'line_break.dart';
 import 'motion.dart';
 
@@ -22,6 +23,15 @@ class GroupPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(g.name, style: AppText.headline, maxLines: 1, overflow: TextOverflow.ellipsis),
+        actions: [
+          if (g.isOwner)
+            TextButton(
+              onPressed: () async {
+                if (await showEditGroupSheet(context, g) == true && context.mounted) showAppSnack(context, '그룹을 바꿨어요');
+              },
+              child: Text('편집', style: AppText.body.copyWith(color: AppColors.accent)),
+            ),
+        ],
       ),
       body: RefreshIndicator(
         color: AppColors.accent,

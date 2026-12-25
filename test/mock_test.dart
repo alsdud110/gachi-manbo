@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart' show Switch;
+import 'package:flutter/material.dart' show Switch, TextField;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gachi_manbo/data/auth.dart';
 import 'package:gachi_manbo/data/groups.dart';
+import 'package:gachi_manbo/data/home_widgets.dart';
 import 'package:gachi_manbo/data/mock.dart';
 import 'package:gachi_manbo/data/reminders.dart';
 import 'package:gachi_manbo/data/steps_service.dart';
@@ -110,6 +111,14 @@ class FakeRepo implements GroupRepo {
   }
 
   @override
+  Future<String?> updateGroup(Group group, String name, int goal) async {
+    final i = groups.indexWhere((g) => g.id == group.id);
+    final g = groups[i];
+    groups[i] = Group(id: g.id, name: name, goal: goal, members: g.members, inviteCode: g.inviteCode, isOwner: g.isOwner, yesterday: g.yesterday);
+    return null;
+  }
+
+  @override
   Future<String?> joinGroup(String code) async {
     if (code != 'K7MP2QXA') return '초대 코드를 찾지 못했어요. 코드를 다시 확인해 주세요';
     groups.add(_family);
@@ -160,12 +169,22 @@ class FakeReminders implements Reminders {
   Future<void> cancelAll() async => scheduled = null;
 }
 
+/// 홈 화면 위젯 저장 기록만 남긴다(플러그인 없음).
+class FakeWidgets extends HomeWidgets {
+  final saved = <({bool signedIn, int groups})>[];
+
+  @override
+  Future<void> save({required bool signedIn, required int steps, required bool linked, List<Group> groups = const []}) async =>
+      saved.add((signedIn: signedIn, groups: groups.length));
+}
+
 Future<Store> _store({
   bool onboarded = true,
   bool guideSeen = true,
   StepsService? steps,
   FakeRepo? repo,
   FakeReminders? reminders,
+  FakeWidgets? widgets,
 }) async {
   SharedPreferences.setMockInitialValues({'onboarded': onboarded, 'guide_seen': guideSeen});
   final store = Store(
@@ -173,6 +192,7 @@ Future<Store> _store({
     steps: steps ?? FakeSteps(),
     groups: repo ?? FakeRepo([_family]),
     reminders: reminders ?? FakeReminders(),
+    widgets: widgets ?? FakeWidgets(),
   );
   await store.refreshProfile(); // 앱에서는 로그인 직후 받는 내 목표·이름
   return store;
@@ -532,6 +552,39 @@ void main() {
     expect(find.text('코드로 들어가기'), findsOneWidget);
   });
 
+  testWidgets('주인은 그룹 이름·목표를 바꾸고, 멤버에게는 편집이 없다', (tester) async {
+    final mine = Group(id: 'g2', name: '회사 걷기', goal: 10000, isOwner: true, members: const [Member('민영', 9000, isMe: true)]);
+    final repo = FakeRepo([_family, mine]);
+    await tester.pumpWidget(GachiManboApp(store: await _store(repo: repo), auth: FakeAuth()));
+    await _boot(tester);
+    await tester.tap(find.text('우리 가족 만보방'));
+    await tester.pumpAndSettle();
+    expect(find.text('편집'), findsNothing);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('회사 걷기'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('회사 걷기'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('편집'));
+    await tester.pumpAndSettle();
+    expect(find.text('그룹 편집'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).first, '점심 산책');
+    await tester.enterText(find.byType(TextField).last, '500');
+    await tester.tap(find.text('저장'));
+    await tester.pumpAndSettle();
+    expect(find.text('그룹 편집'), findsOneWidget); // 범위 밖 목표는 막힌다
+    await tester.pump(const Duration(seconds: 2));
+    await tester.enterText(find.byType(TextField).last, '8000');
+    await tester.tap(find.text('저장'));
+    await tester.pumpAndSettle();
+    expect(repo.groups.last.name, '점심 산책');
+    expect(repo.groups.last.goal, 8000);
+    expect(find.text('점심 산책'), findsOneWidget); // 앱바 제목
+    expect(find.byWidgetPredicate((w) => w is Text && (w.data ?? '').replaceAll('\u2060', '').contains('8,000보')), findsWidgets);
+    await tester.pump(const Duration(seconds: 2));
+  });
+
   testWidgets('그룹 화면에 초대 코드가 보인다', (tester) async {
     await tester.pumpWidget(GachiManboApp(store: await _store(), auth: FakeAuth()));
     await _boot(tester);
@@ -593,14 +646,17 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
   });
 
-  testWidgets('설정에서 로그아웃하면 로그인 화면으로 돌아간다', (tester) async {
-    await tester.pumpWidget(GachiManboApp(store: await _store(), auth: FakeAuth()));
+  testWidgets('설정에서 로그아웃하면 로그인 화면으로 돌아가고, 위젯에서도 그룹을 지운다', (tester) async {
+    final widgets = FakeWidgets();
+    await tester.pumpWidget(GachiManboApp(store: await _store(widgets: widgets), auth: FakeAuth()));
     await _boot(tester);
+    expect(widgets.saved.last, (signedIn: true, groups: 1));
     await tester.tap(find.text('설정'));
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('민영'), findsOneWidget);
     await tester.tap(find.text('로그아웃'));
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('카카오로 시작하기'), findsOneWidget);
+    expect(widgets.saved.last, (signedIn: false, groups: 0));
   });
 }

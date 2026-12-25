@@ -56,6 +56,23 @@
                 <data android:scheme="com.gachimanbo.app" android:host="login-callback"/>
             </intent-filter>
         </activity>
+        <!-- 홈 화면 그룹 위젯(정사각형). 놓을 때 그룹을 고른다. -->
+        <receiver android:name=".GroupWidgetProvider" android:exported="false" android:label="@string/group_widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/group_widget_info" />
+        </receiver>
+        <activity
+            android:name=".GroupWidgetConfigActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
         <activity-alias
             android:name="ViewPermissionUsageActivity"
             android:exported="true"

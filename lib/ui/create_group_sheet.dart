@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../data/groups.dart';
 import '../data/store.dart';
 import '../theme/tokens.dart';
 import 'common.dart';
@@ -12,17 +13,24 @@ Future<bool?> showCreateGroupSheet(BuildContext context) {
   return showAppSheet<bool>(context, (_) => _CreateGroup(store: store));
 }
 
+/// 그룹 편집 시트(주인만). 저장하면 true.
+Future<bool?> showEditGroupSheet(BuildContext context, Group group) {
+  final store = StoreScope.of(context);
+  return showAppSheet<bool>(context, (_) => _CreateGroup(store: store, editing: group));
+}
+
 class _CreateGroup extends StatefulWidget {
-  const _CreateGroup({required this.store});
+  const _CreateGroup({required this.store, this.editing});
   final Store store;
+  final Group? editing;
 
   @override
   State<_CreateGroup> createState() => _CreateGroupState();
 }
 
 class _CreateGroupState extends State<_CreateGroup> {
-  final _name = TextEditingController();
-  final _goal = TextEditingController(text: '10000');
+  late final _name = TextEditingController(text: widget.editing?.name);
+  late final _goal = TextEditingController(text: '${widget.editing?.goal ?? 10000}');
   bool _busy = false;
 
   @override
@@ -35,7 +43,9 @@ class _CreateGroupState extends State<_CreateGroup> {
   Future<void> _submit() async {
     if (_busy) return;
     setState(() => _busy = true);
-    final error = await widget.store.addGroup(_name.text, int.tryParse(_goal.text));
+    final g = widget.editing;
+    final goal = int.tryParse(_goal.text);
+    final error = g == null ? await widget.store.addGroup(_name.text, goal) : await widget.store.editGroup(g, _name.text, goal);
     if (!mounted) return;
     setState(() => _busy = false);
     if (error != null) {
@@ -53,18 +63,18 @@ class _CreateGroupState extends State<_CreateGroup> {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('그룹 만들기', style: AppText.headline),
+          Text(widget.editing == null ? '그룹 만들기' : '그룹 편집', style: AppText.headline),
           const SizedBox(height: AppSpace.lg),
           _Field(label: '이름', controller: _name, hint: '예: 우리 가족 만보방', maxLength: Store.nameMax),
           const SizedBox(height: AppSpace.md),
           _Field(label: '하루 목표 걸음', controller: _goal, number: true, maxLength: 5),
           const SizedBox(height: AppSpace.md),
           const SizedBox(height: AppSpace.sm),
-          Text('밤 12시까지 목표를 채웠는지 매일 기록해요.', style: AppText.caption),
+          Text(widget.editing == null ? '밤 12시까지 목표를 채웠는지 매일 기록해요.' : '바꾼 목표는 오늘 기록부터 적용돼요.', style: AppText.caption),
           const SizedBox(height: AppSpace.xl),
           _busy
               ? const SizedBox(height: 52, child: Center(child: LinearSpinner(color: AppColors.accent)))
-              : AccentButton('만들기', onPressed: _submit),
+              : AccentButton(widget.editing == null ? '만들기' : '저장', onPressed: _submit),
         ],
       ),
     );

@@ -12,6 +12,9 @@ import 'package:url_launcher/url_launcher.dart' show closeInAppWebView;
 
 import '../config.dart';
 
+/// 가입 때 소셜 계정 이름이 없으면 서버(handle_new_user 트리거)가 넣는 기본 이름.
+const kDefaultNickname = '걷는 사람';
+
 /// 로그인 수단. 이메일·비밀번호 가입은 두지 않는다.
 enum SocialProvider {
   kakao('카카오'),
@@ -65,7 +68,7 @@ class SupabaseAuthService extends AuthService {
     _sub = _auth.onAuthStateChange.listen(
       (_) {
         _closeLoginSheet();
-        notifyListeners();
+        if (!_holdNotify) notifyListeners();
       },
       onError: (Object e) {
         debugPrint('auth state error: $e');
@@ -73,6 +76,9 @@ class SupabaseAuthService extends AuthService {
       },
     );
   }
+
+  /// Apple 로그인 중 이름을 프로필에 저장할 때까지 화면 전환(홈 → 프로필 읽기)을 미룬다.
+  bool _holdNotify = false;
 
   static bool get _isIOS => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
 
@@ -213,13 +219,34 @@ class SupabaseAuthService extends AuthService {
     );
     final token = cred.identityToken;
     if (token == null) return 'Apple 로그인에 실패했어요. 다시 시도해 주세요';
-    await _auth.signInWithIdToken(provider: OAuthProvider.apple, idToken: token, nonce: raw);
-    // Apple 은 이름을 첫 로그인 때 한 번만 준다 → 메타데이터에 남겨둔다.
-    final name = [cred.familyName, cred.givenName].whereType<String>().join();
-    if (name.isNotEmpty && (current?.nickname.isEmpty ?? false)) {
-      await _auth.updateUser(UserAttributes(data: {'nickname': name}));
+    // Apple 은 이름을 그 Apple ID 의 첫 로그인 때 한 번만 준다(토큰에는 없다).
+    // 가입 트리거가 프로필을 기본 이름으로 먼저 만들어 두므로, 받은 이름을 프로필에도 넣는다.
+    final name = [cred.familyName, cred.givenName].whereType<String>().join().trim();
+    _holdNotify = true;
+    try {
+      await _auth.signInWithIdToken(provider: OAuthProvider.apple, idToken: token, nonce: raw);
+      if (name.isNotEmpty) await _saveAppleName(name.length > 20 ? name.substring(0, 20) : name);
+    } finally {
+      _holdNotify = false;
+      notifyListeners();
     }
     return null;
+  }
+
+  /// 메타데이터와 프로필(그룹에 보이는 이름)에 저장. 사용자가 이미 바꾼 이름은 덮지 않는다.
+  Future<void> _saveAppleName(String name) async {
+    final uid = _auth.currentUser?.id;
+    if (uid == null) return;
+    try {
+      await _auth.updateUser(UserAttributes(data: {'nickname': name}));
+      await Supabase.instance.client
+          .from('profiles')
+          .update({'nickname': name})
+          .eq('id', uid)
+          .eq('nickname', kDefaultNickname);
+    } catch (e) {
+      debugPrint('apple name save failed: $e'); // 로그인은 이미 됐으니 기본 이름으로 계속 쓴다
+    }
   }
 
   static String _nonce() {
