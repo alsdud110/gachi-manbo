@@ -2,14 +2,16 @@ import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'groups.dart';
+import 'home_widgets.dart';
 import 'mock.dart' show comma;
 import 'reminders.dart';
 import 'steps_service.dart';
 
 /// 앱 상태. 그룹·멤버 걸음은 서버(GroupRepo), 내 걸음은 Health Connect/HealthKit에서 읽는다.
 class Store extends ChangeNotifier {
-  Store(this._prefs, {StepsService? steps, GroupRepo? groups, Reminders? reminders})
-      : _stepsService = steps ?? HealthStepsService(),
+  Store(this._prefs, {StepsService? steps, GroupRepo? groups, Reminders? reminders, HomeWidgets? widgets})
+      : _widgets = widgets ?? HomeWidgets(),
+        _stepsService = steps ?? HealthStepsService(),
         _repo = groups ?? SupabaseGroupRepo(),
         _reminders = reminders ?? LocalReminders();
 
@@ -17,6 +19,7 @@ class Store extends ChangeNotifier {
   final StepsService _stepsService;
   final GroupRepo _repo;
   final Reminders _reminders;
+  final HomeWidgets _widgets;
   List<Group> _groups = const [];
 
   static const nameMax = 20;
@@ -148,7 +151,12 @@ class Store extends ChangeNotifier {
     }
     _groupsLoading = false;
     notifyListeners();
+    if (_groupsError == null) await syncWidgets();
   }
+
+  /// 홈 화면 위젯에 지금 걸음·그룹을 넘긴다. 로그아웃하면 signedIn: false.
+  Future<void> syncWidgets({bool signedIn = true}) =>
+      _widgets.save(signedIn: signedIn, steps: _steps, linked: isRealSteps, groups: signedIn ? _groups : const []);
 
   /// 로그아웃하면 이전 계정의 그룹을 지운다.
   void clearGroups() {
@@ -170,6 +178,16 @@ class Store extends ChangeNotifier {
     final error = groupError(name, goal);
     if (error != null) return error;
     final fail = await _repo.createGroup(name.trim(), goal!);
+    if (fail != null) return fail;
+    await refreshGroups();
+    return null;
+  }
+
+  /// 그룹 이름·목표 바꾸기(주인만). 성공하면 null, 실패하면 안내 문구.
+  Future<String?> editGroup(Group group, String name, int? goal) async {
+    final error = groupError(name, goal);
+    if (error != null) return error;
+    final fail = await _repo.updateGroup(group, name.trim(), goal!);
     if (fail != null) return fail;
     await refreshGroups();
     return null;

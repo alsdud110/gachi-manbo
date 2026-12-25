@@ -51,6 +51,9 @@ abstract class GroupRepo {
   Future<String?> createGroup(String name, int goal);
   Future<String?> joinGroup(String code);
 
+  /// 주인만: 그룹 이름·목표 걸음 바꾸기. 성공하면 null.
+  Future<String?> updateGroup(Group group, String name, int goal);
+
   /// 오늘 내 걸음을 올린다. 실패해도 앱은 계속 쓸 수 있으니 오류를 던지지 않는다.
   Future<void> uploadSteps(int steps);
 
@@ -116,6 +119,17 @@ class SupabaseGroupRepo implements GroupRepo {
     } catch (e) {
       debugPrint('create group failed: $e');
       return '그룹을 만들지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요';
+    }
+  }
+
+  @override
+  Future<String?> updateGroup(Group group, String name, int goal) async {
+    try {
+      await _db.from('groups').update({'name': name.trim(), 'goal_steps': goal}).eq('id', group.id);
+      return null;
+    } catch (e) {
+      debugPrint('update group failed: $e');
+      return '그룹을 바꾸지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요';
     }
   }
 

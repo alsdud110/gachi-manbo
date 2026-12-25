@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 정사각형 2×2. 놓을 때 그룹을 고르고(configure), 길게 눌러 다시 고를 수 있다. 30분마다 다시 그려 자정 뒤 0으로 바꾼다. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="com.gachimanbo.app.GroupWidgetConfigActivity"
+    android:description="@string/group_widget_description"
+    android:initialLayout="@layout/group_widget"
+    android:minWidth="110dp"
+    android:minHeight="110dp"
+    android:previewLayout="@layout/group_widget"
+    android:resizeMode="none"
+    android:targetCellWidth="2"
+    android:targetCellHeight="2"
+    android:updatePeriodMillis="1800000"
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable" />

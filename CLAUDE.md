@@ -53,10 +53,11 @@ lib/
     reminders.dart        하루 알림 4개 문구(dailyNotes) + 이 휴대폰에서 예약(LocalReminders)
     store.dart            앱 상태(ChangeNotifier) + 입력 검사. 앱을 열 때·돌아올 때 걸음 올리기 → 그룹 받기
     steps_service.dart    Health Connect / HealthKit 걸음 읽기
+    home_widgets.dart     홈 화면 그룹 위젯에 넘기는 값(home_widget, 앱 그룹 group.com.gachimanbo.app, 키 gachi). 앱을 열 때 갱신
   ui/
     shell.dart            앱바 + 하단 탭 3개(홈·알림·설정)
     home_page.dart        오늘 걸음 + 나의 그룹
-    group_page.dart       그룹 상세(초대 코드 복사, 어제 달성/미달, 멤버 오늘 걸음, 나가기·주인은 삭제)
+    group_page.dart       그룹 상세(주인은 앱바 "편집"으로 이름·목표 변경, 초대 코드 복사, 어제 달성/미달, 멤버 오늘 걸음, 나가기·주인은 삭제)
     create_group_sheet.dart  그룹 만들기 · 코드로 들어가기 · 내 하루 목표 시트
     login_page.dart       로그인(하루살이와 같은 브랜드 버튼)
     settings_page.dart    내 이름 바꾸기, 걸음 연동 상태, 계정(로그아웃·계정 삭제)
@@ -68,6 +69,8 @@ lib/
     motion.dart           스낵바·토스트·팝업·시트·로딩
     text_anim.dart        텍스트 애니메이션 10종
     line_break.dart       한글 줄바꿈(keepAll, FlowText, BrokenText, FitLine)
+ios/GroupWidget/          iOS 위젯 확장(GroupWidgetExtension, iOS 17+, 위젯 편집에서 그룹 고르기)
+android/.../GroupWidgetProvider.kt · GroupWidgetConfigActivity.kt  안드로이드 위젯(놓을 때 그룹 고르기)
 test/mock_test.dart       단위·위젯 테스트
 ```
 
@@ -119,9 +122,11 @@ flutter build apk --debug
 - 다른 앱(하루살이, nagado)의 프로젝트·DB 는 사용자 확인 없이 바꾸거나 지우지 않는다.
 - 알려진 한계: 멤버 걸음은 각자 앱을 열 때 올라간다(백그라운드 동기화 없음). 안드로이드 Health Connect 권한 창과 iOS 빌드는 실기기·Mac 에서 확인 전.
 
-## 출시 상태 (2026-12-22)
+## 출시 상태 (2026-12-25)
 
-- iOS 1.0 빌드 4 재심사 중(ASC 6850619794, 첫 제출은 2.1 정보 요청으로 반려 → 답장·녹화 첨부). Android 1.0.0(4) 비공개 테스트 검토 제출(4973117340800223330). 자세한 값·다시 올리는 법은 `docs/store/listing.md`.
+- iOS 1.0(빌드 4) 판매 중. **1.0.1(빌드 5)** 심사 대기(2026-12-25 제출, 승인 후 자동 출시) — 홈 화면 그룹 위젯, 그룹 편집, 애플 로그인 이름 수정.
+- Android 1.0.1(5) 비공개 테스트(Alpha) 검토 제출(2026-12-25). 1.0.0(4)은 비공개 테스터에게 배포 중. 자세한 값·다시 올리는 법은 `docs/store/listing.md`.
+- iOS 위젯 확장(`com.gachimanbo.app.GroupWidget`)과 앱 그룹 `group.com.gachimanbo.app` 은 Xcode 자동 서명으로 등록됐다(archive·업로드 성공).
 - Google 로그인은 앱 기본 방식(`google_sign_in` + `signInWithIdToken`, nonce 포함)으로 바꿨다. Android 는 업로드 키·디버그 키·Play 앱 서명 키 SHA-1 클라이언트가 각각 Google Cloud 에 있다.
 - 스토어 심사용 로그인: 로그인 화면 '같이만보' 글자 길게 누르기 → 이메일·비밀번호(`AuthService.signInReview`). 가입 화면은 없고 계정은 Supabase 에서 만든 것만.
 - 출시 서명: `android/key.properties` + `android/upload-keystore.jks`(git 제외). 잃어버리면 Play 업데이트를 못 올린다.

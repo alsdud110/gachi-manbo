@@ -1,7 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:home_widget/home_widget.dart';
+
+import '../data/home_widgets.dart';
 
 import '../theme/tokens.dart';
 import 'banner_slot.dart';
+import 'group_page.dart';
 import 'home_page.dart';
 import '../data/store.dart';
 import 'notifications_page.dart';
@@ -16,11 +22,17 @@ class Shell extends StatefulWidget {
 
 class _ShellState extends State<Shell> with WidgetsBindingObserver {
   int _index = 0;
+  late Store _store;
+  StreamSubscription<String>? _widgetTaps;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // 홈 화면 위젯을 누르면 그 그룹 화면을 연다(앱이 꺼져 있었으면 첫 실행 값도 온다).
+    try {
+      _widgetTaps = HomeWidget.launches(HomeWidgets.groupIdOf).listen(_openGroup, onError: (_) {});
+    } catch (_) {} // 테스트에는 플러그인이 없다
     // 로그인 직후: 이전 계정의 그룹을 지우고, 걸음 확인(권한 창은 띄우지 않는다) → 걸음 올리기 → 그룹 받기.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -31,8 +43,24 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _store = StoreScope.of(context);
+  }
+
+  Future<void> _openGroup(String id) async {
+    if (!_store.groups.any((g) => g.id == id)) await _store.refreshGroups();
+    final g = _store.groups.where((g) => g.id == id).firstOrNull;
+    if (g == null || !mounted) return;
+    final nav = Navigator.of(context)..popUntil((r) => r.isFirst);
+    nav.push(MaterialPageRoute(builder: (_) => GroupPage(group: g)));
+  }
+
+  @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _widgetTaps?.cancel();
+    _store.syncWidgets(signedIn: false); // 로그아웃·계정 삭제: 위젯에 이전 계정 그룹을 남기지 않는다
     super.dispose();
   }
 
